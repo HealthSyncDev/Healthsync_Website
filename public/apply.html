@@ -11,7 +11,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..900&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body class="contact-page apply-page">
 <div class="site-shell">
@@ -159,15 +159,19 @@
         </form>
       </div>
 
-      <div class="contact-done" id="apply-done" hidden>
-        <p class="section-pill">Application received</p>
-        <h2>Thanks. <em>We'll be in touch.</em></h2>
-        <p>If your experience looks like a fit, we'll reach out by email.</p>
-        <a class="orange-button" href="index.html">Back to HealthSync <span aria-hidden="true">→</span></a>
-      </div>
     </section>
   </main>
 </div>
-<script src="apply.js?v=22"></script>
+
+<div class="apply-modal" id="apply-done" hidden>
+  <div class="apply-modal-backdrop" data-close></div>
+  <div class="apply-modal-card" role="dialog" aria-modal="true" aria-labelledby="apply-done-title">
+    <p class="section-pill">Application received</p>
+    <h2 id="apply-done-title">Thanks. <em>We'll be in touch.</em></h2>
+    <p>If your experience looks like a fit, we'll reach out by email.</p>
+    <button type="button" class="orange-button" data-close>Got it <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+<script src="apply.js?v=23"></script>
 </body>
 </html>

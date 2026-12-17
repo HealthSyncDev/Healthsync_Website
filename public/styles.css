@@ -3863,6 +3863,55 @@ body.contact-page {
   cursor: pointer;
   font-family: inherit;
 }
+.apply-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.apply-modal[hidden] {
+  display: none;
+}
+.apply-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #141f33a8;
+  backdrop-filter: blur(6px);
+}
+.apply-modal-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 32px 28px;
+  border: 1px solid #e4ebf3;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 60px #141f3340;
+  text-align: left;
+}
+.apply-modal-card h2 {
+  margin: 10px 0 10px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--deep);
+  line-height: 1.15;
+}
+.apply-modal-card h2 em {
+  font-style: italic;
+  color: var(--orange);
+}
+.apply-modal-card p:last-of-type {
+  margin: 0 0 22px;
+  color: #5a6d86;
+  font-size: 15px;
+  line-height: 1.55;
+}
+body.apply-modal-open {
+  overflow: hidden;
+}
 .contact-done[hidden],
 .contact-form[hidden] {
   display: none;

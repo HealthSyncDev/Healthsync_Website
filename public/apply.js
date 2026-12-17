@@ -148,6 +148,23 @@ if (captchaToken.value && captchaQ.dataset.ready === '1') {
   });
 }
 
+done.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-close]')) return;
+  done.hidden = true;
+  document.body.classList.remove('apply-modal-open');
+  form.reset();
+  showResume(null);
+  stateInput.value = '';
+  button.disabled = false;
+  button.classList.remove('is-sending');
+  btnLabel.hidden = false;
+  btnWait.hidden = true;
+  btnLabel.innerHTML = 'Submit application <span aria-hidden="true">↗</span>';
+  loadCaptcha().catch(() => {
+    captchaQ.textContent = 'Could not load check. Refresh the page.';
+  });
+});
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!form.reportValidity()) return;
@@ -176,10 +193,9 @@ form.addEventListener('submit', async (e) => {
   try {
     const res = await fetch('/apply', { method: 'POST', body: new FormData(form) });
     if (res.status === 429) throw new Error('rate');
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error === 'state' ? 'state' : 'send');
-    form.hidden = true;
+    if (!res.ok) throw new Error('send');
     done.hidden = false;
+    document.body.classList.add('apply-modal-open');
   } catch (err) {
     button.disabled = false;
     button.classList.remove('is-sending');
@@ -187,9 +203,7 @@ form.addEventListener('submit', async (e) => {
     btnWait.hidden = true;
     btnLabel.textContent = err.message === 'rate'
       ? 'Too many tries. Wait a bit.'
-      : err.message === 'state'
-        ? 'Only Kerala applications for now'
-        : "Couldn't send. Try again";
+      : "Couldn't send. Try again";
     loadCaptcha().catch(() => {
       captchaQ.textContent = 'Could not load check. Refresh the page.';
     });

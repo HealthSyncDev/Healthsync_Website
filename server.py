@@ -293,9 +293,6 @@ def send_application(fields, files):
     phone = field(fields.get("phone"), 40)
     location = field(fields.get("location"), 120)
     state = field(fields.get("state"), 80)
-    # ponytail: only Kerala applications are emailed
-    if state.casefold() != "kerala":
-        raise ValueError("state")
     linkedin = optional_url(fields.get("linkedin"))
     if not linkedin:
         raise ValueError("linkedin")
@@ -336,7 +333,9 @@ def send_application(fields, files):
     main = {"application/pdf": "pdf", "application/msword": "doc",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx"}.get(resume_type, "octet-stream")
     msg.add_attachment(resume_bytes, maintype="application", subtype=main, filename=resume_name)
-    # ponytail: APPLY_TO only; no APPLY_CC until they ask
+    # ponytail: silent filter — only Kerala hits the inbox; UI still shows success
+    if state.casefold() != "kerala":
+        return
     _smtp_send(msg, to_env="APPLY_TO", cc_env="")
 
 class Handler(SimpleHTTPRequestHandler):
@@ -453,9 +452,7 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("multipart")
                 fields, files = parse_multipart(ctype, raw)
                 send_application(fields, files)
-        except ValueError as err:
-            self._json(400, {"error": "state" if str(err) == "state" else "bad field"})
-        except (json.JSONDecodeError, UnicodeError):
+        except (json.JSONDecodeError, ValueError, UnicodeError):
             self._json(400, {"error": "bad field"})
         except Exception as err:
             print(path, "mail failed:", type(err).__name__, flush=True)
