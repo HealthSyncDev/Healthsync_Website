@@ -16,7 +16,7 @@ from email.policy import default as email_policy
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 _STATUS = frozenset({"Student", "Recent graduate", "Currently employed", "Other"})
-_ROLE = frozenset({"Backend Intern"})
+_ROLE = frozenset({"Backend Engineer"})
 _REMOTE = frozenset({"Yes", "No"})
 _RESUME_EXT = frozenset({".pdf", ".doc", ".docx"})
 _URL = re.compile(r"^https?://[^\s]+$", re.I)
@@ -167,6 +167,9 @@ def optional_url(value, limit=300):
     text = str(value or "").strip()
     if not text:
         return ""
+    # ponytail: people paste linkedin.com/... without scheme
+    if not re.match(r"^https?://", text, re.I):
+        text = "https://" + text
     if len(text) > limit or not _URL.fullmatch(text):
         raise ValueError("url")
     return text
@@ -242,7 +245,8 @@ def application_html(data):
     reply = html.escape(data["email"], quote=True)
     order = [
         ("Phone", data["phone"]),
-        ("Location", data["location"]),
+        ("City", data["location"]),
+        ("State", data["state"]),
         ("Role", data["role"]),
         ("Status", data["status"]),
         ("Remote / flexible hours", data["remote"]),
@@ -288,6 +292,10 @@ def send_application(fields, files):
     email = person_email(fields.get("email"))
     phone = field(fields.get("phone"), 40)
     location = field(fields.get("location"), 120)
+    state = field(fields.get("state"), 80)
+    # ponytail: only Kerala applications are emailed
+    if state.casefold() != "kerala":
+        raise ValueError("state")
     linkedin = optional_url(fields.get("linkedin"))
     if not linkedin:
         raise ValueError("linkedin")
@@ -310,7 +318,7 @@ def send_application(fields, files):
     if ext not in _RESUME_EXT or not resume_bytes or len(resume_bytes) > 5_000_000:
         raise ValueError("resume")
     data = {
-        "name": name, "email": email, "phone": phone, "location": location,
+        "name": name, "email": email, "phone": phone, "location": location, "state": state,
         "linkedin": linkedin, "portfolio": portfolio, "role": role, "status": status, "remote": remote,
         "ai_tools": ai_tools, "salary": salary, "resume_name": resume_name,
     }
@@ -318,7 +326,7 @@ def send_application(fields, files):
     msg["Reply-To"] = email
     msg["Subject"] = f"HealthSync application — {role} — {name}"
     msg.set_content("\n".join([
-        f"Name: {name}", f"Email: {email}", f"Phone: {phone}", f"Location: {location}",
+        f"Name: {name}", f"Email: {email}", f"Phone: {phone}", f"City: {location}", f"State: {state}",
         f"Role: {role}", f"Status: {status}", f"Remote: {remote}",
         f"LinkedIn: {linkedin}", f"Portfolio: {portfolio or '-'}",
         f"Salary: {salary}", f"Resume: {resume_name}", "",
@@ -422,7 +430,8 @@ class Handler(SimpleHTTPRequestHandler):
         limit = 5_200_000 if path == "/apply" else 20_000
         ip = self._client_ip()
         # rate-limit before reading the body so floods don't burn RAM
-        bucket = (3, 900, 120) if path == "/apply" else (5, 600, 60)
+        # ponytail: failed captcha/validation still counts; 3 was too tight for real users
+        bucket = (8, 900, 120) if path == "/apply" else (5, 600, 60)
         if not rate_allow(f"post:{path}:{ip}", bucket[0], bucket[1]):
             self._discard(size)
             self._json(429, {"error": "too many"}, retry=bucket[2])
@@ -444,7 +453,9 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("multipart")
                 fields, files = parse_multipart(ctype, raw)
                 send_application(fields, files)
-        except (json.JSONDecodeError, ValueError, UnicodeError):
+        except ValueError as err:
+            self._json(400, {"error": "state" if str(err) == "state" else "bad field"})
+        except (json.JSONDecodeError, UnicodeError):
             self._json(400, {"error": "bad field"})
         except Exception as err:
             print(path, "mail failed:", type(err).__name__, flush=True)
@@ -482,7 +493,7 @@ def _demo():
     assert optional_url("") == ""
     assert optional_url("https://github.com/x") == "https://github.com/x"
     try:
-        optional_url("not-a-url")
+        optional_url("not a url")  # space → still invalid after https:// prefix
     except ValueError:
         pass
     else:

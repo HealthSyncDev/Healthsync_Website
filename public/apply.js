@@ -14,14 +14,34 @@ const roleBtn = document.getElementById('role-btn');
 const roleMenu = document.getElementById('role-menu');
 const roleInput = form.elements.role;
 const roleValue = roleBtn.querySelector('.apply-role-value');
+const stateSearch = document.getElementById('state-search');
+const stateMenu = document.getElementById('state-menu');
+const stateInput = document.getElementById('state-input');
+let states = [];
 
 function closeRole() {
   roleMenu.hidden = true;
   roleBtn.setAttribute('aria-expanded', 'false');
 }
 
+function closeState() {
+  stateMenu.hidden = true;
+  stateSearch.setAttribute('aria-expanded', 'false');
+}
+
+function renderStates(q = '') {
+  const needle = q.trim().toLowerCase();
+  const list = needle ? states.filter((s) => s.toLowerCase().includes(needle)) : states;
+  stateMenu.innerHTML = list.slice(0, 40).map((s) =>
+    `<li role="option" data-value="${s.replace(/"/g, '&quot;')}" tabindex="-1">${s}</li>`
+  ).join('') || '<li class="is-filled" aria-disabled="true">No matches</li>';
+  stateMenu.hidden = false;
+  stateSearch.setAttribute('aria-expanded', 'true');
+}
+
 roleBtn.addEventListener('click', () => {
   const open = roleMenu.hidden;
+  closeState();
   roleMenu.hidden = !open;
   roleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
@@ -36,9 +56,38 @@ roleMenu.addEventListener('click', (e) => {
   closeRole();
 });
 
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.apply-role')) closeRole();
+stateSearch.addEventListener('focus', () => renderStates(stateSearch.value));
+stateSearch.addEventListener('input', () => {
+  stateInput.value = '';
+  renderStates(stateSearch.value);
 });
+stateSearch.addEventListener('blur', () => {
+  const hit = states.find((s) => s.toLowerCase() === stateSearch.value.trim().toLowerCase());
+  if (hit) { stateInput.value = hit; stateSearch.value = hit; }
+});
+stateMenu.addEventListener('click', (e) => {
+  const item = e.target.closest('li[data-value]');
+  if (!item) return;
+  stateInput.value = item.dataset.value;
+  stateSearch.value = item.dataset.value;
+  closeState();
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.apply-role:not(.apply-state)')) closeRole();
+  if (!e.target.closest('.apply-state')) closeState();
+});
+
+fetch('https://countriesnow.space/api/v0.1/countries/states', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ country: 'India' }),
+})
+  .then((r) => r.json())
+  .then((data) => {
+    states = (data?.data?.states || []).map((s) => s.name);
+  })
+  .catch(() => {});
 
 function showResume(file) {
   if (!file) {
@@ -127,7 +176,8 @@ form.addEventListener('submit', async (e) => {
   try {
     const res = await fetch('/apply', { method: 'POST', body: new FormData(form) });
     if (res.status === 429) throw new Error('rate');
-    if (!res.ok) throw new Error('send');
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error === 'state' ? 'state' : 'send');
     form.hidden = true;
     done.hidden = false;
   } catch (err) {
@@ -137,7 +187,9 @@ form.addEventListener('submit', async (e) => {
     btnWait.hidden = true;
     btnLabel.textContent = err.message === 'rate'
       ? 'Too many tries. Wait a bit.'
-      : "Couldn't send. Try again";
+      : err.message === 'state'
+        ? 'Only Kerala applications for now'
+        : "Couldn't send. Try again";
     loadCaptcha().catch(() => {
       captchaQ.textContent = 'Could not load check. Refresh the page.';
     });
