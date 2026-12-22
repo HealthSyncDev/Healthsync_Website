@@ -16,7 +16,9 @@ from email.policy import default as email_policy
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 _STATUS = frozenset({"Student", "Recent graduate", "Currently employed", "Other"})
-_ROLE = frozenset({"Backend Engineer"})
+_ROLE = frozenset({"Backend Engineer Intern"})
+_PASSOUT_YEAR = frozenset({"2023", "2024", "2025", "2026", "2027"})
+_PASSOUT_INBOX = frozenset({"2023", "2024", "2025", "2026"})
 _REMOTE = frozenset({"Yes", "No"})
 _RESUME_EXT = frozenset({".pdf", ".doc", ".docx"})
 _URL = re.compile(r"^https?://[^\s]+$", re.I)
@@ -249,6 +251,7 @@ def application_html(data):
         ("State", data["state"]),
         ("Role", data["role"]),
         ("Status", data["status"]),
+        ("Year of passout", data["passout_year"]),
         ("Remote / flexible hours", data["remote"]),
         ("LinkedIn", data["linkedin"]),
         ("GitHub / portfolio", data["portfolio"] or "-"),
@@ -299,8 +302,9 @@ def send_application(fields, files):
     portfolio = optional_url(fields.get("portfolio"))
     role = field(fields.get("role"), 40)
     status = field(fields.get("status"), 40)
+    passout_year = field(fields.get("passout_year"), 4)
     remote = field(fields.get("remote"), 8)
-    if role not in _ROLE or status not in _STATUS or remote not in _REMOTE:
+    if role not in _ROLE or status not in _STATUS or passout_year not in _PASSOUT_YEAR or remote not in _REMOTE:
         raise ValueError("choice")
     ai_tools = field(fields.get("ai_tools"), 4000, header=False)
     salary = field(fields.get("salary"), 120)
@@ -316,7 +320,8 @@ def send_application(fields, files):
         raise ValueError("resume")
     data = {
         "name": name, "email": email, "phone": phone, "location": location, "state": state,
-        "linkedin": linkedin, "portfolio": portfolio, "role": role, "status": status, "remote": remote,
+        "linkedin": linkedin, "portfolio": portfolio, "role": role, "status": status,
+        "passout_year": passout_year, "remote": remote,
         "ai_tools": ai_tools, "salary": salary, "resume_name": resume_name,
     }
     msg = EmailMessage()
@@ -324,7 +329,7 @@ def send_application(fields, files):
     msg["Subject"] = f"HealthSync application — {role} — {name}"
     msg.set_content("\n".join([
         f"Name: {name}", f"Email: {email}", f"Phone: {phone}", f"City: {location}", f"State: {state}",
-        f"Role: {role}", f"Status: {status}", f"Remote: {remote}",
+        f"Role: {role}", f"Status: {status}", f"Passout year: {passout_year}", f"Remote: {remote}",
         f"LinkedIn: {linkedin}", f"Portfolio: {portfolio or '-'}",
         f"Salary: {salary}", f"Resume: {resume_name}", "",
         "AI tools:", ai_tools,
@@ -333,8 +338,8 @@ def send_application(fields, files):
     main = {"application/pdf": "pdf", "application/msword": "doc",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx"}.get(resume_type, "octet-stream")
     msg.add_attachment(resume_bytes, maintype="application", subtype=main, filename=resume_name)
-    # ponytail: silent filter — only Kerala hits the inbox; UI still shows success
-    if state.casefold() != "kerala":
+    # ponytail: silent filter — Kerala + allowed passout year only; UI still shows success
+    if state.casefold() != "kerala" or passout_year not in _PASSOUT_INBOX:
         return
     _smtp_send(msg, to_env="APPLY_TO", cc_env="")
 

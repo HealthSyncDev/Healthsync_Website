@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f5f9">
   <title>Careers | HealthSync</title>
-  <meta name="description" content="Backend Engineer role at HealthSync. Own APIs, databases, and real hospital product work.">
+  <meta name="description" content="Backend Engineer Intern at HealthSync. Own APIs, databases, and real hospital product work. Path to permanent full-time after probation.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..900&display=swap">
@@ -38,14 +38,15 @@
       <div class="job-open" open>
         <div class="job-head">
           <p class="section-pill">Open role</p>
-          <h2>Backend Engineer</h2>
-          <p class="job-meta">Remote-friendly · Flexible hours · Full-time</p>
+          <h2>Backend Engineer Intern</h2>
+          <p class="job-meta">Remote-friendly · Flexible hours · Internship</p>
         </div>
 
         <div class="job-desc">
           <p>You’ll own backend work end to end, APIs, databases, and the services our hospital products run on. This isn’t ticket-only work: you’ll take responsibility for shipping reliable code and keeping it steady in production.</p>
           <p>Day to day you’ll design and build backend features, work with the database layer, fix issues when they show up, and ship with the team. We use AI coding tools like Cursor and Claude as part of how we build, you’ll use them too, and you’re expected to check that the output is actually correct.</p>
           <p>If you like clear ownership, practical backend problems, and working with modern tools without overcomplicating things, this role is for you.</p>
+          <p><strong>Path to permanent.</strong> You start on a 3-month probation as an intern. If your performance meets our bar during that period, we offer a permanent full-time Backend Engineer role.</p>
         </div>
 
         <form id="apply-form" class="contact-form" novalidate enctype="multipart/form-data">
@@ -93,12 +94,12 @@
 
           <div class="apply-role">
             <span class="contact-label" id="role-label">Role you're applying for</span>
-            <input type="hidden" name="role" value="Backend Engineer" required>
+            <input type="hidden" name="role" value="Backend Engineer Intern" required>
             <button type="button" class="apply-role-btn" id="role-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="role-label">
-              <span class="apply-role-value">Backend Engineer</span>
+              <span class="apply-role-value">Backend Engineer Intern</span>
             </button>
             <ul class="apply-role-menu" id="role-menu" role="listbox" hidden>
-              <li role="option" aria-selected="true" data-value="Backend Engineer" tabindex="-1">Backend Engineer</li>
+              <li role="option" aria-selected="true" data-value="Backend Engineer Intern" tabindex="-1">Backend Engineer Intern</li>
               <li role="option" aria-disabled="true" class="is-filled" tabindex="-1">Junior Software Engineer <span>Filled</span></li>
               <li role="option" aria-disabled="true" class="is-filled" tabindex="-1">Frontend Developer <span>Filled</span></li>
             </ul>
@@ -113,6 +114,17 @@
               <label class="contact-chip"><input type="radio" name="status" value="Other"><span>Other</span></label>
             </div>
           </fieldset>
+
+          <label><span class="contact-label">Year of passout</span>
+            <select name="passout_year" required>
+              <option value="" disabled selected>Select year</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </label>
 
           <label class="contact-brief"><span class="contact-label">AI coding tools you've used, and how you verify the code</span>
             <textarea name="ai_tools" rows="3" required placeholder="Which tools, and how you check that the output is actually correct."></textarea>
